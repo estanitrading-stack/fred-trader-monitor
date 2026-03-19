@@ -527,6 +527,7 @@
 
 <script>
 const BASE = 'https://api.stlouisfed.org/fred';
+const PROXY = 'https://api.allorigins.win/get?url=';
 
 // Key series for US30 / SP500 traders
 const WATCHLIST = {
@@ -596,10 +597,13 @@ function showPanel(name) {
 async function fredFetch(endpoint) {
   const key = getKey();
   if (!key) throw new Error('API Key requerida');
-  const url = `${BASE}/${endpoint}&api_key=${key}&file_type=json`;
-  const r = await fetch(url);
+  const fredUrl = `${BASE}/${endpoint}&api_key=${key}&file_type=json`;
+  const proxyUrl = `${PROXY}${encodeURIComponent(fredUrl)}`;
+  const r = await fetch(proxyUrl);
   if (!r.ok) throw new Error(`Error ${r.status}: ${r.statusText}`);
-  return r.json();
+  const wrapper = await r.json();
+  if (!wrapper.contents) throw new Error('Sin respuesta del proxy. Intentá de nuevo en unos segundos.');
+  return JSON.parse(wrapper.contents);
 }
 
 async function loadAll() {
